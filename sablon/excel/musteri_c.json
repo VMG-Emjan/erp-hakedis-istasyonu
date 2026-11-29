@@ -1,0 +1,15 @@
+{
+  "ad": "Müşteri C hakediş raporu — yalnız OKUMA (gelen Excel karşılaştırması)",
+  "not": "Doldurma yok: Müşteri C şablonunda imza blokları kamera (a14:cameraTool) resimleri; openpyxl ile kaydetmek bunları düşürür → XML düzeyinde yama gerekir (H11 sonrası).",
+  "yalniz_okuma": true,
+  "sayfalar": [
+    {"sayfa": "Arka Kapak",
+     "oku_hucreler": {"G4": "hakedis_no", "K16": "hesap.A_toplam", "K20": "hesap.A_bu", "K23": "hesap.kdv_bu", "K25": "hesap.tevkifat_bu",
+                      "K36": "hesap.nakit_teminat_bu", "K41": "hesap.odenecek_bu"}},
+    {"sayfa": "İmalat",
+     "tekrarlar": [{"bas": 5, "bit": 9, "sabit": true, "kaynak": "kalemler",
+                    "sutunlar": {"B": {"alan": "poz_no"}, "F": {"alan": "onceki"}, "H": {"alan": "toplam"}, "I": {"alan": "bf"}}},
+                   {"bas": 11, "bit": 15, "sabit": true, "kaynak": "kalemler", "oku_kaynak": "kalemler_yardimci",
+                    "sutunlar": {"B": {"alan": "poz_no"}, "F": {"alan": "onceki"}, "H": {"alan": "toplam"}, "I": {"alan": "bf"}}}]}
+  ]
+}

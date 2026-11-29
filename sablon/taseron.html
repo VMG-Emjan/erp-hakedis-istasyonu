@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+{% import "_parcalar.html" as p with context %}
+<title>{{ hakedis_etiketi }} — {{ taseron_adi }}</title>
+{{ p.stil() }}</head>
+<body>
+{% if not onayli %}<div class="taslak">TASLAK — ONAYLANMADI</div>{% endif %}
+
+{{ p.kapak(firma, taseron_adi, kapak, sozlesme_bedeli, avans, "TL", [["TAŞERON", "TEKNİK OFİS", "KONTROL"], ["ŞANTİYE ŞEFİ", "MUHASEBE", "GENEL MÜDÜR"]], notlar) }}
+{{ p.icmal(icmal, icmal_toplam, "TL", ["TAŞERON", "ŞANTİYE ŞEFİ", "TEKNİK OFİS", "KONTROL"]) }}
+{% for m in metraj_sayfalari %}{{ p.metraj(m, ["TAŞERON", "ŞANTİYE ŞEFİ"]) }}{% endfor %}
+
+{% if ilave %}{{ p.liste("İLAVE YAPILAN İŞLER", ["NO", "AÇIKLAMA", "MİKTAR", "BİRİM", "BİRİM FİYAT", "TUTAR"], ilave, ilave_toplam,
+    [("sira", ""), ("tanim", ""), ("miktar_toplam", "sayi"), ("birim", ""), ("bf", "para"), ("tutar_toplam", "para")]) }}{% endif %}
+{% if diger %}{{ p.liste("DİĞER KESİNTİLER", ["NO", "TARİH", "BELGE NO", "FİRMA", "AÇIKLAMA", "HAK. NO", "MİKTAR", "BİRİM", "BİRİM FİYAT", "TUTAR"], diger, diger_toplam,
+    [("sira", ""), ("tarih", "tarih"), ("belge_no", ""), ("firma", ""), ("aciklama", ""), ("hakedis_no", ""), ("miktar", "sayi"), ("birim", ""), ("birim_bedel", "para"), ("tutar", "para")]) }}{% endif %}
+{% if resmi %}{{ p.liste("RESMİ MAAŞ", ["NO", "PERSONEL KODU", "MAAŞ DÖNEMİ", "PRİM GÜNÜ", "YEVMİYE", "AÇIKLAMA", "RESMİ MAAŞ"], resmi, resmi_toplam,
+    [("sira", ""), ("kisi_kod", ""), ("ay", "ay"), ("prim_gunu", "sayi"), ("gunluk", "para"), ("aciklama", ""), ("tutar", "para")]) }}{% endif %}
+
+{% if puantaj %}
+<section class="sayfa">
+  <h1>PUANTAJ</h1>
+  {{ p.ust() }}
+  <table>
+    <tr><th>NO</th><th>PERSONEL KODU</th><th>TOPLAM</th>{% for a in puantaj_aylari %}<th>{{ a|ay }}</th>{% endfor %}</tr>
+    {% for r in puantaj %}<tr><td class="o">{{ r.sira }}</td><td>{{ r.kisi_kod }}</td><td class="s"><b>{{ r.toplam|sayi(1) }}</b></td>{% for g in r.g %}<td class="s">{{ g|sayi(1) if g }}</td>{% endfor %}</tr>{% endfor %}
+    <tr class="toplam"><td colspan="2" class="s">TOPLAM</td><td class="s">{{ puantaj_toplam|sayi(1) }}</td>{% for a in puantaj_aylari %}<td></td>{% endfor %}</tr>
+  </table>
+</section>
+{% endif %}
+
+{% if avans_satirlari %}
+<section class="sayfa">
+  <h1>AVANS</h1>
+  {{ p.ust() }}
+  <table>
+    <tr><th>NO</th><th>AÇIKLAMA</th><th>TARİH</th><th>VERİLEN AVANS</th><th>AVANS KESİNTİSİ</th><th>DÖNEMİ</th></tr>
+    {% for r in avans_satirlari %}<tr><td class="o">{{ r.sira }}</td><td>{{ r.aciklama }}</td><td class="o">{{ r.tarih|tarih }}</td>
+      <td class="s">{{ r.verilen|para if r.verilen }}</td><td class="s">{{ r.kesinti|para if r.kesinti }}</td><td class="o">{{ r.donem|tarih }}</td></tr>{% endfor %}
+    <tr class="toplam"><td colspan="3" class="s">GENEL TOPLAM</td><td class="s">{{ avans.verilen|para }}</td><td class="s">{{ avans.mahsup|para }}</td><td></td></tr>
+    <tr class="toplam"><td colspan="3" class="s">KALAN AVANS</td><td class="s">{{ avans.kalan|para }}</td><td colspan="2"></td></tr>
+  </table>
+</section>
+{% endif %}
+</body></html>

@@ -1,0 +1,156 @@
+{# Ortak parçalar (taseron.html, idari.html): `{% import "_parcalar.html" as p with context %}`. Hesap yok — değerler bağlamdan. #}
+
+{% macro stil() %}
+<style>
+  @page { size: A4; margin: 10mm 9mm; }
+  @page yatay { size: A4 landscape; margin: 9mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 9.5pt; color: #111; margin: 0; }
+  .sayfa { break-after: page; }
+  .sayfa:last-child { break-after: auto; }
+  .yatay { page: yatay; }
+  h1 { font-size: 13pt; text-align: center; margin: 0 0 6px; letter-spacing: .03em; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { border: 0.6pt solid #333; padding: 2px 4px; vertical-align: middle; }
+  th { background: #e9e9e4; font-weight: 700; text-align: center; font-size: 8.5pt; }
+  .kimlik td { border: none; padding: 1.5px 3px; }
+  .kimlik td.e { font-weight: 700; width: 26mm; }
+  .s { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .o { text-align: center; }
+  .toplam td { background: #f1f1ec; font-weight: 700; }
+  .kesinti td.g { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-weight: 700; font-size: 8pt; }
+  .bilgi td { font-style: italic; color: #7a4b00; background: #fbe9d7; }
+  .net td { font-weight: 700; font-size: 10.5pt; background: #eeeadc; }
+  .net td.son { background: #bff3f5; }
+  .imza { margin-top: 10px; table-layout: fixed; }
+  .imza td { height: 18mm; vertical-align: top; text-align: center; font-weight: 700; font-size: 8.5pt; }
+  .not { border: 0.6pt solid #333; min-height: 14mm; padding: 3px 5px; margin-top: 6px; font-size: 8.5pt; }
+  .ust { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; font-size: 8.5pt; }
+  .ust b { font-size: 9.5pt; }
+  .taslak { position: fixed; top: 40%; left: 0; right: 0; text-align: center; font-size: 60pt; color: rgba(200, 0, 0, .09);
+            transform: rotate(-24deg); font-weight: 700; pointer-events: none; }
+  .kucuk { font-size: 8pt; color: #555; }
+  .bos { color: #777; font-style: italic; text-align: center; }
+  .form th, .form td { font-size: 9pt; }
+</style>
+{% endmacro %}
+
+{% macro ust(baslik_sag="") %}
+<div class="ust"><span>{{ is_adi }} · <b>{{ taseron_adi }}</b></span><span>{{ baslik_sag }}Hakediş No <b>{{ hakedis_no_metni }}</b> · {{ hakedis_tarihi|tarih }}</span></div>
+{% endmacro %}
+
+{% macro kapak(isveren, taseron, kapak, sozlesme_bedeli, avans, pb, imzalar, notlar, pb_etiket=False) %}
+<section class="sayfa">
+  <table class="kimlik">
+    <tr><td class="e">İşveren</td><td>: {{ isveren }}</td></tr>
+    <tr><td class="e">İşin Adı</td><td>: {{ is_adi }}</td></tr>
+    <tr><td class="e">Taşeron</td><td>: {{ taseron }}</td></tr>
+    <tr><td class="e">Hakediş No</td><td>: <b>{{ hakedis_no_metni }}</b>{% if pb_etiket %} · para birimi <b>{{ pb }}</b>{% endif %}</td></tr>
+    <tr><td class="e">Sözleşme No</td><td>: {{ sozlesme_no or "" }}{% if sozlesme_tarihi %} · {{ sozlesme_tarihi|tarih }}{% endif %}{% if is_suresi %} · süre {{ is_suresi }}{% endif %}</td></tr>
+    <tr><td class="e">Avans Miktarı</td><td>: {{ avans.verilen|para(pb) if avans.verilen else "—" }}{% if avans.verilen %} · kalan {{ avans.kalan|para(pb) }}{% endif %}</td></tr>
+    <tr><td class="e">Hakediş Tarihi</td><td>: <b>{{ hakedis_tarihi|tarih }}</b> {{ donem_metni }}</td></tr>
+  </table>
+  <table style="margin-top:8px">
+    <tr><th style="width:9mm">SIRA</th><th colspan="3">İŞİN ADI</th><th style="width:30mm">KÜMÜLATİF</th><th style="width:30mm">ÖNCEKİ HAKEDİŞ</th><th style="width:30mm">SON HAKEDİŞ</th></tr>
+    <tr class="toplam"><td></td><td colspan="3">SÖZLEŞME BEDELİ</td><td class="s">{{ sozlesme_bedeli|para(pb) }}</td><td></td><td></td></tr>
+    {% for r in kapak %}
+    <tr class="{{ {'toplam': 'toplam', 'bilgi': 'bilgi', 'net': 'net', 'kesinti': 'kesinti'}.get(r.tur, '') }}">
+      <td class="o">{{ '%02d' % r.sira }}</td>
+      {% if r.genis %}<td colspan="2"><b>{{ r.ad }}</b></td>
+      {% else %}
+        {% if r.grup and (loop.first or loop.previtem.grup != r.grup) %}
+          <td class="g" rowspan="{{ kapak|selectattr('grup', 'equalto', r.grup)|list|length }}" style="width:12mm; text-align:center; font-weight:700; font-size:7.5pt">{{ r.grup }}</td>
+        {% elif not r.grup %}<td></td>{% endif %}
+        <td>{{ r.ad }}</td>
+      {% endif %}
+      <td class="o kucuk" style="width:18mm">{% if r.etiket is number %}%{{ r.etiket|yuzde }}{% else %}{{ r.etiket or "" }}{% endif %}</td>
+      <td class="s">{{ r.toplam|para(pb) }}</td><td class="s">{{ r.onceki|para(pb) }}</td><td class="s {{ 'son' if r.tur == 'net' }}">{{ r.bu|para(pb) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <div class="not"><b>NOT :</b> {% for n in notlar %}{{ n.metin }}{% if not loop.last %} · {% endif %}{% endfor %}</div>
+  <table class="imza">{% for satir in imzalar %}<tr>{% for i in satir %}<td>{{ i }}</td>{% endfor %}</tr>{% endfor %}</table>
+</section>
+{% endmacro %}
+
+{% macro icmal(icmal, icmal_toplam, pb, imzalar, pb_etiket=False) %}
+<section class="sayfa yatay">
+  <h1>İMALAT İCMALİ{% if pb_etiket %} ({{ pb }}){% endif %}</h1>
+  {{ ust() }}
+  <table>
+    <tr><th>SIRA</th><th>POZ NO</th><th>YAPILAN İŞİN ADI</th><th>BR.</th><th>BİRİM FİYATI<br>A</th><th>SÖZLEŞME MİKTARI<br>B</th><th>SÖZLEŞME TUTARI<br>C = A × B</th>
+      <th>ÖNCEKİ MİKTAR<br>D</th><th>BU HAKEDİŞ MİKTARI<br>E</th><th>TOPLAM MİKTAR<br>F = D + E</th><th>ÖNCEKİ TUTAR<br>G</th><th>BU HAKEDİŞ TUTARI<br>H</th><th>TOPLAM TUTAR<br>I</th></tr>
+    {% for r in icmal %}
+    <tr><td class="o">{{ r.sira }}</td><td class="o">{{ r.poz_no }}</td><td>{{ r.tanim }}</td><td class="o">{{ r.birim }}</td>
+      <td class="s">{{ r.bf|para(pb) }}</td><td class="s">{{ r.sozlesme_miktari|sayi }}</td><td class="s">{{ r.sozlesme_tutari|para(pb) }}</td>
+      <td class="s">{{ r.miktar.onceki|sayi }}</td><td class="s">{{ r.miktar.bu|sayi }}</td><td class="s">{{ r.miktar.toplam|sayi }}</td>
+      <td class="s">{{ r.tutar.onceki|para(pb) }}</td><td class="s">{{ r.tutar.bu|para(pb) }}</td><td class="s">{{ r.tutar.toplam|para(pb) }}</td></tr>
+    {% endfor %}
+    <tr class="toplam"><td colspan="6" class="s">GENEL SÖZLEŞME TOPLAM :</td><td class="s">{{ icmal_toplam.sozlesme|para(pb) }}</td>
+      <td colspan="3" class="s">GENEL TOPLAM :</td><td class="s">{{ icmal_toplam.onceki|para(pb) }}</td><td class="s">{{ icmal_toplam.bu|para(pb) }}</td><td class="s">{{ icmal_toplam.toplam|para(pb) }}</td></tr>
+  </table>
+  <table class="imza"><tr>{% for i in imzalar %}<td>{{ i }}</td>{% endfor %}</tr></table>
+</section>
+{% endmacro %}
+
+{% macro metraj(m, imzalar) %}
+<section class="sayfa{{ ' yatay' if m.yevmiye }}">
+  <h1>METRAJ RAPORU</h1>
+  <div class="ust"><span>{{ taseron_adi }} · {{ is_adi }}</span><span>Sayfa {{ m.sayfa_no }} · Poz <b>{{ m.poz_no }}</b> · Hakediş No <b>{{ hakedis_no_metni }}</b></span></div>
+  <div class="ust"><span>İmalatın cinsi: <b>{{ m.tanim }}</b></span><span>Birimi: <b>{{ m.birim }}</b></span></div>
+  <table>
+    {% if m.yevmiye %}
+    <tr><th>AÇIKLAMA</th>{% for g in range(1, 32) %}<th style="padding:1px">{{ g }}</th>{% endfor %}<th>GÜN</th></tr>
+    {% for r in m.satirlar %}<tr><td>{{ r.aciklama }}</td>{% for g in r.gunler %}<td class="o" style="padding:1px">{{ g|sayi(1) if g }}</td>{% endfor %}<td class="s">{{ r.cogu|sayi }}</td></tr>{% endfor %}
+    <tr class="toplam"><td colspan="32" class="s">Toplam</td><td class="s">{{ m.toplam|sayi }}</td></tr>
+    {% else %}
+    <tr><th>AÇIKLAMALAR</th><th>BENZER</th><th>ADET</th><th>BOYU</th><th>ENİ</th><th>YÜK</th><th>AZI</th><th>ÇOĞU</th></tr>
+    {% for r in m.satirlar %}<tr><td>{{ r.aciklama }}</td><td class="s">{{ r.benzer|sayi(3) }}</td><td class="s">{{ r.adet|sayi(3) }}</td><td class="s">{{ r.boy|sayi(3) }}</td>
+      <td class="s">{{ r.en|sayi(3) }}</td><td class="s">{{ r.yuk|sayi(3) }}</td><td class="s">{{ r.azi|sayi }}</td><td class="s">{{ r.cogu|sayi }}</td></tr>
+    {% else %}<tr><td colspan="8" class="bos">Metraj satırı yok</td></tr>{% endfor %}
+    <tr class="toplam"><td colspan="6" class="s">Ara toplam</td><td class="s">{{ m.ara_azi|sayi }}</td><td class="s">{{ m.ara_cogu|sayi }}</td></tr>
+    <tr class="toplam"><td colspan="7" class="s">Toplam</td><td class="s">{{ m.toplam|sayi }}</td></tr>
+    {% endif %}
+  </table>
+  {% if m.not %}<div class="not">{{ m.not }}</div>{% endif %}
+  <table class="imza"><tr>{% for i in imzalar %}<td>{{ i }}</td>{% endfor %}</tr></table>
+</section>
+{% endmacro %}
+
+{% macro liste(baslik, basliklar, satirlar, toplam, alanlar, pb="TL") %}
+<section class="sayfa">
+  <h1>{{ baslik }}</h1>
+  {{ ust() }}
+  <table>
+    <tr>{% for b in basliklar %}<th>{{ b }}</th>{% endfor %}</tr>
+    {% for r in satirlar %}<tr>{% for a, tur in alanlar %}<td class="{{ 's' if tur in ('para', 'sayi') else ('o' if tur == 'tarih' else '') }}">
+      {%- if r[a] is none %}{% elif tur == 'para' %}{{ r[a]|para(pb) }}{% elif tur == 'sayi' %}{{ r[a]|sayi }}{% elif tur == 'tarih' %}{{ r[a]|tarih }}{% elif tur == 'ay' %}{{ r[a]|ay }}{% else %}{{ r[a] }}{% endif -%}
+    </td>{% endfor %}</tr>{% endfor %}
+    <tr class="toplam"><td colspan="{{ basliklar|length - 1 }}" class="s">TOPLAM</td><td class="s">{{ toplam.toplam|para(pb) }}</td></tr>
+    <tr><td colspan="{{ basliklar|length - 1 }}" class="s">ÖNCEKİ DÖNEM TOPLAM</td><td class="s">{{ toplam.onceki|para(pb) }}</td></tr>
+    <tr class="toplam"><td colspan="{{ basliklar|length - 1 }}" class="s">BU HAKEDİŞ TOPLAM</td><td class="s">{{ toplam.bu|para(pb) }}</td></tr>
+  </table>
+</section>
+{% endmacro %}
+
+{% macro ek_form(f) %}
+<section class="sayfa form">
+  <h1>{{ f.baslik }}</h1>
+  <table class="kimlik">
+    <tr><td class="e">Sayın</td><td>: {{ f.isveren }}</td><td class="e">Form No / Tarih</td><td>: <b>{{ f.no_tarih }}</b></td></tr>
+    <tr><td class="e">Proje No</td><td>: {{ f.proje_no }}</td><td class="e">Proje Adı</td><td>: {{ f.proje_adi }}</td></tr>
+    <tr><td class="e">Yapılacak İş</td><td colspan="3">: {{ f.yapilacak_is }}</td></tr>
+    <tr><td class="e">İşin Miktarı</td><td colspan="3">: {{ f.is_miktari }}</td></tr>
+    <tr><td class="e">Sözleşme No</td><td>: {{ f.sozlesme_no }}</td><td class="e">Hakediş</td><td>: {{ f.hakedis }}</td></tr>
+  </table>
+  <table style="margin-top:8px">
+    <tr><th>SIRA</th><th>BLOK</th><th>AÇIKLAMA</th><th>BİRİM</th><th>MİKTAR</th><th>B.FİYAT</th><th>PARA</th><th>TUTAR</th></tr>
+    {% for r in f.satirlar %}<tr><td class="o">{{ r.sira }}</td><td>{{ r.blok }}</td><td>{{ r.tanim }}</td><td class="o">{{ r.birim }}</td>
+      <td class="s">{{ r.miktar|sayi }}</td><td class="s">{{ r.bf|bf }}</td><td class="o">{{ r.para }}</td><td class="s">{{ r.tutar|sayi }}</td></tr>{% endfor %}
+    <tr><th colspan="8" style="text-align:left">BİRİM FİYAT TOPLAMLARI</th></tr>
+    {% for t in f.toplamlar %}<tr class="toplam"><td colspan="6" class="s">{{ t.ad }}</td><td class="o">{{ t.para }}</td><td class="s">{{ t.tutar|bf }}</td></tr>{% endfor %}
+  </table>
+  <div class="not"><b>NOT :</b> {{ f.not or "" }}</div>
+  <table class="imza"><tr><td>HAZIRLAYAN (ÖRNEK YAPI)</td><td>KONTROL</td><td>ONAY (İŞVEREN)</td></tr></table>
+</section>
+{% endmacro %}

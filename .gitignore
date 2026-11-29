@@ -1,0 +1,38 @@
+# ortam / gizli
+.env
+.env.*
+!.env.example
+.mcp.json
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# veri, çıktı, yedek, önbellek
+veri/
+cikti/
+yedekleme/
+dagitim/
+paketler/
+kaynak_belgeler/
+isveren_sablonlari/
+varliklar/*
+!varliklar/antet_logo.svg
+_calisma/
+*.db
+*.sqlite
+*.sqlite3
+*.pkl
+*.log
+
+# belgeler ve çizimler
+*.xlsx
+*.xls
+*.pdf
+*.dwg
+*.dxf
+*.zip

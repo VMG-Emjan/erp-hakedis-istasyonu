@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+{% import "_parcalar.html" as p with context %}
+<title>{{ hakedis_no_metni }} Hakediş {{ donem_metni }} — {{ isveren_adi }}</title>
+{{ p.stil() }}
+<style>
+  .kapak td.grup { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-weight: 700; font-size: 7.5pt; width: 9mm; }
+  .icmal th, .icmal td { font-size: 7.5pt; padding: 1.5px 3px; }
+</style></head>
+<body>
+{# R6 sade aile (aylık kayıt; idari ve taşeron aynı düzen — referans “ORNEK 1 NOLU HAKEDIS”). Hesap yok: değerler ağaçtan (cikti.sade_baglami). #}
+{% if damga %}<div class="taslak">{{ damga }}</div>{% endif %}
+{% for k in kapaklar %}
+<section class="sayfa kapak">
+  <table class="kimlik">
+    <tr><td class="e">İşveren</td><td>: {{ isveren_adi }}</td></tr>
+    <tr><td class="e">İşin Adı</td><td>: {{ is_adi }}</td></tr>
+    <tr><td class="e">Taşeron</td><td>: {{ taseron_adi }}</td></tr>
+    <tr><td class="e">Hakediş No</td><td>: <b>{{ hakedis_no_metni }}</b> {{ donem_metni }}</td></tr>
+    <tr><td class="e">Sözleşme No</td><td>: {{ sozlesme_no or "" }}{% if sozlesme_tarihi %} · {{ sozlesme_tarihi|tarih }}{% endif %}</td></tr>
+    <tr><td class="e">İşin Süresi</td><td>: {{ is_suresi or "" }}</td></tr>
+    <tr><td class="e">Avans Miktarı</td><td>: {{ k.avans_metni or "—" }}</td></tr>
+    <tr><td class="e">Hakediş Tarihi</td><td>: <b>{{ hakedis_tarihi|tarih }}</b></td></tr>
+  </table>
+  <table style="margin-top:8px">
+    <tr><th style="width:9mm">SIRA</th><th colspan="2">İŞİN ADI</th>{% for pb in k.paralar %}<th style="width:38mm">TUTAR<br><span class="kucuk">({{ k['b' ~ loop.index] }})</span></th>{% endfor %}</tr>
+    {% for r in k.satirlar %}
+    <tr class="{{ {'toplam': 'toplam', 'net': 'net', 'kesinti': 'kesinti'}.get(r.tur, '') }}">
+      <td class="o">{{ '%02d' % r.sira }}</td>
+      {% if r.genis %}<td colspan="2"><b>{{ r.ad_genis }}</b></td>
+      {% else %}
+        {% if r.grup and (loop.first or loop.previtem.grup != r.grup) %}<td class="grup" rowspan="{{ k.satirlar|selectattr('grup', 'equalto', r.grup)|list|length }}">{{ r.grup }}</td>
+        {% elif not r.grup %}<td></td>{% endif %}
+        <td>{{ r.ad_dar }}</td>
+      {% endif %}
+      {% for pb in k.paralar %}<td class="s">{{ r['t' ~ loop.index]|para(pb) }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  <div class="not">{{ not_metni or "NOT :" }}</div>
+  <table class="imza"><tr><td>TAŞERON</td><td>SAHA ŞEFİ</td><td>ŞANTİYE ŞEFİ</td><td>KONTROL</td></tr></table>
+</section>
+{% endfor %}
+{% for i in icmaller %}
+<section class="sayfa yatay icmal">
+  <h1>İMALAT İCMALİ</h1>
+  <div class="ust"><span>{{ is_adi }} · İşveren <b>{{ isveren_adi }}</b> · Taşeron <b>{{ taseron_adi }}</b></span><span>Hakediş No <b>{{ hakedis_no_metni }}</b> · {{ hakedis_tarihi|tarih }} · Sayfa {{ i.sayfa_no }}</span></div>
+  <table>
+    <tr><th>SIRA</th><th>POZ NO</th><th>YAPILAN İŞİN ADI</th><th>BİRİM</th>{% for pb in i.paralar %}<th>BİRİM FİYATI ({{ pb }})</th>{% endfor %}<th>SÖZLEŞME MİKTARI</th>
+      {% for pb in i.paralar %}<th>SÖZLEŞME TUTARI ({{ pb }})</th>{% endfor %}<th>ÖNCEKİ MİKTAR</th><th>BU HAKEDİŞ MİKTARI</th><th>TOPLAM MİKTAR</th>
+      {% for pb in i.paralar %}<th>ÖNCEKİ ({{ pb }})</th><th>BU HAKEDİŞ ({{ pb }})</th><th>TOPLAM ({{ pb }})</th>{% endfor %}</tr>
+    {% for r in i.icmal %}
+    <tr><td class="o">{{ r.sira }}</td><td class="o">{{ r.poz_no }}</td><td>{{ r.tanim }}</td><td class="o">{{ r.birim }}</td>
+      {% for pb in i.paralar %}<td class="s">{{ r['bf' ~ loop.index]|bf }}</td>{% endfor %}<td class="s">{{ r.sozlesme_miktari|sayi }}</td>
+      {% for pb in i.paralar %}<td class="s">{{ r['soz' ~ loop.index]|para(pb) }}</td>{% endfor %}
+      <td class="s">{{ r.miktar.onceki|sayi }}</td><td class="s">{{ r.miktar.bu|sayi }}</td><td class="s">{{ r.miktar.toplam|sayi }}</td>
+      {% for pb in i.paralar %}{% set t = r['t' ~ loop.index] %}<td class="s">{{ t.onceki|para(pb) }}</td><td class="s">{{ t.bu|para(pb) }}</td><td class="s">{{ t.toplam|para(pb) }}</td>{% endfor %}</tr>
+    {% endfor %}
+    <tr class="toplam"><td colspan="{{ 4 + i.paralar|length + 1 }}" class="s">TOPLAM</td>{% for pb in i.paralar %}<td class="s">{{ i.toplam['soz' ~ loop.index]|para(pb) }}</td>{% endfor %}
+      <td colspan="3"></td>{% for pb in i.paralar %}{% set t = i.toplam['t' ~ loop.index] %}<td class="s">{{ t.onceki|para(pb) }}</td><td class="s">{{ t.bu|para(pb) }}</td><td class="s">{{ t.toplam|para(pb) }}</td>{% endfor %}</tr>
+  </table>
+  <table class="imza"><tr><td>TAŞERON</td><td>ŞANTİYE ŞEFİ</td><td>ŞANTİYE ŞEFİ</td><td>KONTROL</td></tr></table>
+</section>
+{% endfor %}
+{% for m in metraj_sayfalari %}
+<section class="sayfa">
+  <h1>METRAJ RAPORU</h1>
+  <div class="ust"><span>{{ firma }} · {{ is_adi }}</span><span>Sayfa {{ m.sayfa_no }} · Poz <b>{{ m.poz_no }}</b> · Hakediş No <b>{{ hakedis_no_metni }}</b> {{ donem_metni }}</span></div>
+  <div class="ust"><span>İmalatın cinsi: <b>{{ m.tanim }}</b></span><span>Birimi: <b>{{ m.birim }}</b></span></div>
+  <table>
+    <tr><th>AÇIKLAMALAR</th><th>BENZER</th><th>ADET</th><th>BOYU</th><th>ENİ</th><th>YÜK</th><th>AZI</th><th>ÇOĞU</th></tr>
+    <tr class="bilgi"><td colspan="6" class="s">Nakli yekûn (önceki aylar)</td><td></td><td class="s">{{ m.nakli|sayi(3) }}</td></tr>
+    {% for r in m.satirlar %}<tr><td>{{ r.aciklama }}</td><td class="s">{{ r.benzer|sayi(3) }}</td><td class="s">{{ r.adet|sayi(3) }}</td><td class="s">{{ r.boy|sayi(3) }}</td>
+      <td class="s">{{ r.en|sayi(3) }}</td><td class="s">{{ r.yuk|sayi(3) }}</td><td class="s">{{ r.azi|sayi(3) }}</td><td class="s">{{ r.cogu|sayi(3) }}</td></tr>
+    {% else %}<tr><td colspan="8" class="bos">Bu ay ölçü satırı yok</td></tr>{% endfor %}
+    <tr class="toplam"><td colspan="6" class="s">Ara toplam (bu ay)</td><td class="s">{{ m.ara_azi|sayi(3) }}</td><td class="s">{{ m.ara_cogu|sayi(3) }}</td></tr>
+    <tr class="toplam"><td colspan="7" class="s">Toplam (nakli + çoğu − azı)</td><td class="s">{{ m.toplam|sayi(3) }}</td></tr>
+  </table>
+  {% if m.not %}<div class="not">{{ m.not }}</div>{% endif %}
+  <table class="imza"><tr><td>YÜKLENİCİ</td><td>İŞVEREN</td><td>KONTROL</td></tr></table>
+</section>
+{% endfor %}
+</body></html>

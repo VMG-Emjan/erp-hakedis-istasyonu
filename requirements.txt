@@ -1,0 +1,9 @@
+# Hakediş İstasyonu — Python 3.12 (Windows 64 bit). Sürümler geliştirme bilgisayarında test edilmiş olanlara sabitlenmiştir.
+# Kurulum: baslat.bat kendisi kurar (yanında paketler\ klasörü varsa internetsiz). Elle: python -m pip install -r requirements.txt
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+jinja2==3.1.6
+python-multipart==0.0.32
+playwright==1.63.0
+pymupdf==1.28.2
+openpyxl==3.1.5

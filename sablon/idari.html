@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+{% import "_parcalar.html" as p with context %}
+<title>{{ hakedis_etiketi }} — {{ isveren_adi }}</title>
+{{ p.stil() }}</head>
+<body>
+{% if not onayli %}<div class="taslak">TASLAK — ONAYLANMADI</div>{% endif %}
+{# Örnek Yapı → işveren: karma parada KAPAK ve İCMAL para birimi başına (Müşteri A: EUR malzeme + TL işçilik, iki ayrı fatura) #}
+{% for k in kapaklar %}{{ p.kapak(isveren_adi, taseron_adi, k.kapak, k.sozlesme_bedeli, k.avans, k.para,
+    [["ÖRNEK YAPI (YÜKLENİCİ)", "SAHA ŞEFİ", "KONTROL"], ["ŞANTİYE ŞEFİ", "İŞVEREN KONTROL", "İŞVEREN ONAY"]], notlar, not tek_para) }}{% endfor %}
+{% for i in icmaller %}{{ p.icmal(i.icmal, i.icmal_toplam, i.para, ["ÖRNEK YAPI", "ŞANTİYE ŞEFİ", "TEKNİK OFİS", "KONTROL"], not tek_para) }}{% endfor %}
+{% for m in metraj_sayfalari %}{{ p.metraj(m, ["ÖRNEK YAPI", "ŞANTİYE ŞEFİ"]) }}{% endfor %}
+{% for x in ilaveler %}{{ p.liste(x.ad, ["NO", "AÇIKLAMA", "MİKTAR", "BİRİM", "BİRİM FİYAT", "TUTAR"], x.ilave, x.ilave_toplam,
+    [("sira", ""), ("tanim", ""), ("miktar_toplam", "sayi"), ("birim", ""), ("bf", "para"), ("tutar_toplam", "para")], x.para) }}{% endfor %}
+{% for x in sairler %}{{ p.liste(x.ad, ["NO", "TARİH", "BELGE NO", "FİRMA", "AÇIKLAMA", "HAK. NO", "MİKTAR", "BİRİM", "BİRİM FİYAT", "TUTAR"], x.diger, x.diger_toplam,
+    [("sira", ""), ("tarih", "tarih"), ("belge_no", ""), ("firma", ""), ("aciklama", ""), ("hakedis_no", ""), ("miktar", "sayi"), ("birim", ""), ("birim_bedel", "para"), ("tutar", "para")], x.para) }}{% endfor %}
+{% for f in ek_formlar %}{{ p.ek_form(f) }}{% endfor %}
+</body></html>

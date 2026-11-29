@@ -1,0 +1,240 @@
+{
+ "ad": "Örnek Yapı sade hakediş (aylık; idari ve taşeron)",
+ "sablon": "ornek_sade.xlsx",
+ "baglam": "cikti.sade_baglami",
+ "sayfalar": [
+  {
+   "kopya": "KAPAK",
+   "kaynak": "kapaklar",
+   "ad": "ad",
+   "tanima": {
+    "hucre": "B1",
+    "metin": "İşveren"
+   },
+   "hucreler": {
+    "E1": "isveren_adi",
+    "E2": "is_adi",
+    "E3": "taseron_adi",
+    "E5": "hakedis_no_metni",
+    "E6": "sozlesme_no",
+    "E7": "sozlesme_tarihi",
+    "E8": "is_suresi",
+    "E9": "avans_metni",
+    "E10": "hakedis_tarihi",
+    "F10": "donem_metni",
+    "G13": "b1",
+    "H13": "b2",
+    "B37": "not_metni"
+   },
+   "bicimler": {
+    "E7": "tarih_bicimi",
+    "E10": "tarih_bicimi"
+   },
+   "tekrarlar": [
+    {
+     "bas": 14,
+     "bit": 35,
+     "kaynak": "satirlar",
+     "sutunlar": {
+      "B": "sira",
+      "C": "ad_genis",
+      "D": "ad_dar",
+      "G": "t1",
+      "H": "t2"
+     },
+     "bicim": {
+      "G": "bicim1",
+      "H": "bicim2"
+     },
+     "stil": {
+      "alan": "tur",
+      "satirlar": {
+       "normal": 14,
+       "toplam": 25,
+       "kesinti": 28,
+       "net": 35
+      },
+      "varsayilan": "normal"
+     },
+     "birlestir": [
+      {
+       "sutun": "C",
+       "alan": "grup"
+      },
+      {
+       "aralik": "C:F",
+       "kosul": "genis"
+      },
+      {
+       "aralik": "D:F",
+       "kosul": "ad_dar"
+      }
+     ],
+     "sigdir": [
+      "D"
+     ]
+    }
+   ]
+  },
+  {
+   "kopya": "İCMAL",
+   "kaynak": "icmaller",
+   "ad": "ad",
+   "tanima": {
+    "hucre": "B2",
+    "metin": "İMALAT İCMALİ"
+   },
+   "hucreler": {
+    "E3": "is_adi",
+    "E4": "isveren_adi",
+    "E5": "taseron_adi",
+    "E6": "hakedis_no_metni",
+    "E7": "hakedis_tarihi",
+    "T3": "sayfa_no",
+    "G8": "h_bf1",
+    "H8": "h_bf2",
+    "J8": "h_soz1",
+    "K8": "h_soz2",
+    "O8": "h_on1",
+    "P8": "h_bu1",
+    "Q8": "h_top1",
+    "R8": "h_on2",
+    "S8": "h_bu2",
+    "T8": "h_top2"
+   },
+   "tekrarlar": [
+    {
+     "bas": 11,
+     "bit": 20,
+     "kaynak": "icmal",
+     "sutunlar": {
+      "B": "sira",
+      "C": "poz_no",
+      "D": "tanim",
+      "F": "birim",
+      "G": "bf1",
+      "H": "bf2",
+      "I": "sozlesme_miktari",
+      "J": "soz1",
+      "K": "soz2",
+      "L": "miktar.onceki",
+      "M": "miktar.bu",
+      "N": "miktar.toplam",
+      "O": "t1.onceki",
+      "P": "t1.bu",
+      "Q": "t1.toplam",
+      "R": "t2.onceki",
+      "S": "t2.bu",
+      "T": "t2.toplam"
+     },
+     "bicim": {
+      "G": "bicim1",
+      "J": "bicim1",
+      "O": "bicim1",
+      "P": "bicim1",
+      "Q": "bicim1",
+      "H": "bicim2",
+      "K": "bicim2",
+      "R": "bicim2",
+      "S": "bicim2",
+      "T": "bicim2"
+     },
+     "birlestir": [
+      {
+       "aralik": "D:E"
+      }
+     ],
+     "sigdir": [
+      "D"
+     ]
+    }
+   ],
+   "capalar": [
+    {
+     "sutun": "B",
+     "metin": "TOPLAM",
+     "yaz": {
+      "J": "toplam.soz1",
+      "K": "toplam.soz2",
+      "O": "toplam.t1.onceki",
+      "P": "toplam.t1.bu",
+      "Q": "toplam.t1.toplam",
+      "R": "toplam.t2.onceki",
+      "S": "toplam.t2.bu",
+      "T": "toplam.t2.toplam"
+     },
+     "bicim": {
+      "J": "bicim1",
+      "O": "bicim1",
+      "P": "bicim1",
+      "Q": "bicim1",
+      "K": "bicim2",
+      "R": "bicim2",
+      "S": "bicim2",
+      "T": "bicim2"
+     }
+    }
+   ],
+   "bicimler": {
+    "E7": "tarih_bicimi"
+   }
+  },
+  {
+   "kopya": "METRAJ",
+   "kaynak": "metraj_sayfalari",
+   "ad": "ad",
+   "tanima": {
+    "hucre": "B1",
+    "metin": "METRAJ RAPORU"
+   },
+   "hucreler": {
+    "A1": "firma_kisa",
+    "A2": "is_adi",
+    "H1": "sayfa_no",
+    "H2": "poz_no",
+    "H3": "hakedis_no_metni",
+    "D4": "birim",
+    "D5": "tanim",
+    "H7": "nakli"
+   },
+   "tekrarlar": [
+    {
+     "bas": 8,
+     "bit": 32,
+     "kaynak": "satirlar",
+     "sutunlar": {
+      "A": "aciklama",
+      "B": "benzer",
+      "C": "adet",
+      "D": "boy",
+      "E": "en",
+      "F": "yuk",
+      "G": "azi",
+      "H": "cogu"
+     },
+     "son": {
+      "sutun": "A",
+      "metin": "NOTLAR"
+     }
+    }
+   ],
+   "capalar": [
+    {
+     "sutun": "E",
+     "metin": "Ara toplam",
+     "yaz": {
+      "G": "ara_azi",
+      "H": "ara_cogu"
+     }
+    },
+    {
+     "sutun": "E",
+     "metin": "Toplam",
+     "yaz": {
+      "H": "toplam"
+     }
+    }
+   ]
+  }
+ ]
+}
