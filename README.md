@@ -1,5 +1,7 @@
 # Hakediş İstasyonu
 
+> 🇹🇷 **Türkçe sürüm:** Bu projenin Türkçe belgeli hâli [Releases → Türkçe sürüm](https://github.com/VMG-Emjan/erp-hakedis-istasyonu/releases/tag/turkce) altında. *(A Turkish-language edition is available under Releases.)*
+
 A local (single-computer) progress payment (hakediş) management application for construction contracting work. It brings the whole flow together in one place:
 from the contract and item (poz) list to monthly quantity take-off (metraj), and from the progress payment calculation to invoicing and collection.
 
