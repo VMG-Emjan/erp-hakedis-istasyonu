@@ -71,6 +71,10 @@ warehouse roof and facade job: one client contract and two subcontractors, May t
 
 <img src="docs/assets/readme/may.svg" alt="May take-off for the C-01 roof panel: 48 × 12.5 = 600 m² minus 4 skylight openings of 6 × 1.5 = 36 m², giving 564 m². Progress payment no. 1: work done EUR 16,017.60 and TL 275,130.00; net payable EUR 11,648.80 and TL 202,276.34." width="800" />
 
+<img src="docs/assets/readme/screen-may.jpg" alt="The progress payment screen of the app showing the May 2026 payment of the DEMO-07 sample project, EUR and TL side by side." width="800" />
+
+<sub>Real screen: the May payment of the bundled DEMO-07 sample project (fictitious data).</sub>
+
 The roof panel item is priced as EUR 28.40 material plus TL 420 labor per m². In May the take-off has one
 measurement line and one deduction line for skylight openings, giving 564 m². The calculation core keeps each
 currency separate and applies VAT 20%, withholding, a 25% advance deduction, 5% retention and the stamp duty share
@@ -87,6 +91,10 @@ payments keep their rate and price; only August onward uses the new ones.
 ### Project tracking: overruns and unbilled work
 
 <img src="docs/assets/readme/tracking.svg" alt="Item status at the end of September 2026: C-01 billed 2,440.9 m² against a 2,400 m² contract quantity, a 40.9 m² overrun. Produced but not yet billed: 4 windows (E-01) and 35.65 m² of facade panel (C-02/F). Work done to date: EUR 126,045.99 and TL 1,963,298.50 excluding VAT." width="800" />
+
+<img src="docs/assets/readme/screen-tracking.jpg" alt="The project tracking dashboard for September 2026 with summaries for the employer and subcontractor contracts." width="800" />
+
+<sub>Real screen: project tracking for September 2026, DEMO-07 sample project.</sub>
 
 The project tracking dashboard compares contract quantity, billed quantity and measured production per item.
 At the end of September it flags the roof panel overrun and the work that was measured on site but not yet put
